@@ -24,7 +24,7 @@ class Helper
         ]);
     }
 
-    public static function getCachePath(string $client): string
+    public static function getCachePath(string $client = 'default'): string
     {
         $config = App::get('configuration');
         if (!isset($config['ext-compiler'])) throw new \Exception("ext-compiler section not defined");

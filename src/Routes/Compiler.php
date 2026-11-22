@@ -99,7 +99,7 @@ class Read extends \Tualo\Office\Basic\RouteWrapper
 
             try {
 
-                $res = Helper::compile('default');
+                // $res = Helper::compile('default');
 
                 $client = Helper::getCurrentClient();
 

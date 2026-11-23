@@ -203,6 +203,7 @@ class AppJson
         "builds" => [
             "classic" => [
                 "toolkit" => "classic",
+//                "theme" => "theme-neumorhphic-2027",
                 "theme" => "theme-triton",
                 "sass" => [
                     "generated" => [

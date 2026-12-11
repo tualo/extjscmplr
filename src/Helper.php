@@ -24,7 +24,7 @@ class Helper
         ]);
     }
 
-    public static function getCachePath(string $client = 'default'): string
+    public static function getCachePath(?string $client = null): string
     {
         $config = App::get('configuration');
         if (!isset($config['ext-compiler'])) throw new \Exception("ext-compiler section not defined");
@@ -32,7 +32,7 @@ class Helper
         return implode('/', [
             App::get('basePath'),
             'ext-cache',
-            $client
+            self::getCurrentClient($client)
         ]);
     }
 
@@ -75,15 +75,19 @@ class Helper
         }
     }
 
-    public static function getCurrentClient(string $client = 'default'): string
+    public static function getCurrentClient(?string $client = null): string
     {
-        if (
-            (!isset($client) || $client === '') &&
-            isset($_SESSION['tualoapplication']) &&
-            isset($_SESSION['tualoapplication']['loggedIn']) &&
-            $_SESSION['tualoapplication']['loggedIn'] === true
-        ) {
-            $client = $_SESSION['tualoapplication']['client'];
+        if ($client !== null && $client !== '') {
+            return $client;
+        }
+
+        if (($_SESSION['tualoapplication']['loggedIn'] ?? false) !== true) {
+            return 'default';
+        }
+
+        $client = $_SESSION['tualoapplication']['client'] ?? null;
+        if (!is_string($client) || $client === '' || in_array($client, ['.', '..'], true) || strpbrk($client, "/\\\0") !== false) {
+            throw new \UnexpectedValueException('Invalid client in authenticated session');
         }
 
         return $client;
@@ -308,8 +312,9 @@ class Helper
         return [$copiedFiles, $append_modules];
     }
 
-    public static function compile($client = 'default')
+    public static function compile(?string $client = null)
     {
+        $client = self::getCurrentClient($client);
         if (App::configuration('ext-compiler', 'tualojs', 0) == 1) return self::compileTualo($client);
         return self::compileSencha($client);
     }
@@ -334,9 +339,9 @@ class Helper
             '-source-map',
             '-include-extjs',
             '-app',
-            self::getBuildPath($client),
+            escapeshellarg(self::getBuildPath($client)),
             '-out',
-            self::getCachePath($client),
+            escapeshellarg(self::getCachePath($client)),
             '-minify',
             '-json'
         ];
@@ -424,9 +429,9 @@ extjsc build [-app <directory>] [-out <directory>] [-toolkit classic|modern] [-p
                 App::configuration('ext-compiler', 'use_tualo_compiler', 'ls'),
                 'build',
                 '-app',
-                self::getBuildPath($client),
+                escapeshellarg(self::getBuildPath($client)),
                 '-out',
-                App::get('tempPath') . '/ext-build'
+                escapeshellarg(App::get('tempPath') . '/ext-build')
             ];
             echo implode(' ', $params);
 

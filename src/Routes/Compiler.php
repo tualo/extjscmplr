@@ -17,20 +17,21 @@ class Read extends \Tualo\Office\Basic\RouteWrapper
         $scope = 'basic';
 
 
-        $baseDir = Helper::getCachePath(Helper::getCurrentClient());
+        $client = Helper::getCurrentClient();
+        $baseDir = Helper::getCachePath($client);
 
 
 
         if (App::configuration('ext-compiler', 'tualojs', 0) == 1) {
             if (!file_exists($baseDir . '/app.js')) {
-                App::logger('Compiler')->warning('Bitte default compilieren', [Helper::getCachePath(Helper::getCurrentClient())]);
+                App::logger('Compiler')->warning("Bitte {$client} compilieren", [$baseDir]);
                 App::set('message', $baseDir . '/app.js' . ' Bootstrap file not found, please compile the ExtJS application first <a href="./compiler" target="_blank">here</a>');
                 App::set('maintanceMode', 'on');
             }
         } else {
             $requestedFile = 'bootstrap.js';
             if (!file_exists($baseDir . '/' . $requestedFile)) {
-                App::logger('Compiler')->warning('Bitte default compilieren', [Helper::getCachePath(Helper::getCurrentClient())]);
+                App::logger('Compiler')->warning("Bitte {$client} compilieren", [$baseDir]);
                 App::set('message', 'Bootstrap file not found, please compile the ExtJS application first <a href="./compiler" target="_blank">here</a>');
                 App::set('maintanceMode', 'on');
             }
